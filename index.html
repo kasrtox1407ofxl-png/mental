@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy New Year 2027 ✨</title>
+  <!-- Tailwind CSS for clean, responsive UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Dancing Script for the letter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #03040b;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-script {
+      font-family: 'Dancing Script', cursive;
+    }
+
+    /* Fullscreen Canvas */
+    #galaxyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: block;
+    }
+
+    /* Subtle Nebula Overlay for extra cosmic depth */
+    .nebula-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(124, 58, 237, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 70%, rgba(236, 72, 153, 0.14), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.1), transparent 55%);
+    }
+
+    /* 3D Envelope Styles */
+    .envelope-scene {
+      perspective: 1200px;
+      animation: floatOut 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatOut {
+      0% {
+        opacity: 0;
+        transform: scale(0.15) translateY(80px) rotateX(25deg);
+        filter: blur(12px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0) rotateX(0deg);
+        filter: blur(0px);
+      }
+    }
+
+    .envelope-float {
+      animation: gentleFloat 4s ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotateZ(-1deg); }
+      50% { transform: translateY(-14px) rotateZ(1deg); }
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: min(320px, 84vw);
+      height: min(210px, 55vw);
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 0 32px rgba(167, 139, 250, 0.45));
+    }
+
+    .envelope-body {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #1e1b4b, #312e81);
+      border-radius: 12px;
+      border: 1px solid rgba(196, 181, 253, 0.4);
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    /* Inner pocket triangles */
+    .envelope-left {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-left: min(160px, 42vw) solid #2e1065;
+      border-top: min(105px, 27.5vw) solid transparent;
+      border-bottom: min(105px, 27.5vw) solid transparent;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-right {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-right: min(160px, 42vw) solid #2e1065;
+      border-top: min(105px, 27.5vw) solid transparent;
+      border-bottom: min(105px, 27.5vw) solid transparent;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-bottom {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-bottom: min(115px, 30vw) solid #1e1b4b;
+      border-left: min(160px, 42vw) solid transparent;
+      border-right: min(160px, 42vw) solid transparent;
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 -2px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    /* Top Flap */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-top: min(122px, 32vw) solid #4338ca;
+      border-left: min(160px, 42vw) solid transparent;
+      border-right: min(160px, 42vw) solid transparent;
+      transform-origin: top center;
+      transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 5;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+    }
+
+    .envelope-wrapper.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Center Glowing Wax Seal */
+    .wax-seal {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #fde047, #eab308 50%, #a16207 100%);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.75), inset 0 2px 6px rgba(255, 255, 255, 0.5);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 2px solid rgba(254, 240, 138, 0.85);
+      transition: transform 0.25s ease, opacity 0.4s ease, box-shadow 0.3s ease;
+      animation: sealPulse 2s ease-in-out infinite;
+    }
+
+    .wax-seal:hover {
+      transform: translate(-50%, -50%) scale(1.09);
+      box-shadow: 0 0 32px rgba(250, 204, 21, 0.95);
+    }
+
+    .envelope-wrapper.opened .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4);
+      pointer-events: none;
+    }
+
+    @keyframes sealPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(250, 204, 21, 0.65); }
+      50% { box-shadow: 0 0 36px rgba(250, 204, 21, 0.95), 0 0 60px rgba(167, 139, 250, 0.5); }
+    }
+
+    /* Scene transitions */
+    .scene-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.75s ease, transform 0.75s ease;
+      padding: 1rem;
+    }
+
+    .scene-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+    }
+
+    /* Glass Letter Card */
+    .letter-card {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.88), rgba(30, 27, 75, 0.88));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(124, 58, 237, 0.28);
+      animation: slideUpLetter 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes slideUpLetter {
+      0% { opacity: 0; transform: translateY(70px) scale(0.88); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Glow Button */
+    .glow-btn {
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      box-shadow: 0 0 24px rgba(168, 85, 247, 0.55);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glow-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 36px rgba(236, 72, 153, 0.75);
+    }
+
+    .glow-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background / Interactive Galaxy & Pixel-Art Canvas -->
+  <canvas id="galaxyCanvas"></canvas>
+  <div class="nebula-overlay"></div>
+
+  <!-- Top-right Utility Controls (Customize & Replay) -->
+  <div class="fixed top-4 right-4 z-30 flex items-center gap-2">
+    <button
+      id="replayBtn"
+      title="Replay Experience"
+      class="hidden items-center gap-1.5 px-3 py-2 rounded-full bg-slate-900/70 hover:bg-slate-800/90 border border-purple-400/30 text-xs font-medium text-purple-100 backdrop-blur-md transition cursor-pointer"
+    >
+      <span>↺</span>
+      <span class="hidden sm:inline">Replay</span>
+    </button>
+    <button
+      id="openCustomizeBtn"
+      title="Customize Message & Photo"
+      class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/70 hover:bg-slate-800/90 border border-purple-400/40 text-xs font-medium text-purple-100 backdrop-blur-md shadow-lg transition cursor-pointer"
+    >
+      <span>⚙️</span>
+      <span>Customize</span>
+    </button>
+  </div>
+
+  <!-- SCENE 1: 3D Envelope Floating in Galaxy -->
+  <section id="sceneEnvelope" class="scene-layer">
+    <div class="envelope-scene flex flex-col items-center gap-8">
+      <div class="envelope-float">
+        <div id="envelopeWrapper" class="envelope-wrapper">
+          <div class="envelope-body">
+            <div class="envelope-left"></div>
+            <div class="envelope-right"></div>
+            <div class="envelope-bottom"></div>
+          </div>
+          <div class="envelope-flap"></div>
+          <!-- Center Tap Target -->
+          <button id="waxSealBtn" class="wax-seal" aria-label="Tap the center seal to open envelope">
+            <span class="text-2xl select-none">✨</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center space-y-1">
+        <p class="font-cinzel text-sm sm:text-base tracking-[0.22em] text-amber-200/95 uppercase animate-pulse">
+          Tap the center to open
+        </p>
+        <p class="text-xs text-purple-200/70">A cosmic New Year 2027 wish awaits you</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: Open Letter Card -->
+  <section id="sceneLetter" class="scene-layer scene-hidden">
+    <div class="letter-card w-full max-w-md rounded-3xl p-6 sm:p-8 text-center relative">
+      <div class="text-xs font-cinzel tracking-[0.25em] uppercase text-amber-300/90 mb-2">
+        Happy New Year 2027
+      </div>
+      <h1 class="font-script text-4xl sm:text-5xl text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-pink-200 to-purple-300 mb-4">
+        Dear <span id="letterRecipient">Bestie</span>,
+      </h1>
+      <p id="letterMessage" class="text-sm sm:text-base leading-relaxed text-slate-200/95 whitespace-pre-line mb-7">
+        As another year orbits into memory, I’m so grateful our paths crossed in this massive galaxy.
+
+        May 2027 bring you brighter days, unforgettable adventures, loud laughs, and every dream your heart is chasing. Keep shining like the star you are!
+      </p>
+      <div class="text-xs text-purple-200/70 mb-6 font-medium">
+        — With lots of love & cosmic vibes ✨
+      </div>
+      <button
+        id="continueToGalaxyBtn"
+        class="glow-btn w-full sm:w-auto px-7 py-3 rounded-full text-sm font-semibold text-white tracking-wide cursor-pointer"
+      >
+        Continue to Galaxy ✨
+      </button>
+    </div>
+  </section>
+
+  <!-- SCENE 3 & 4: Galaxy Spin & Pixel-Effect Photo Reveal UI -->
+  <section id="sceneGalaxyUI" class="scene-layer scene-hidden pointer-events-none justify-between py-10 sm:py-12">
+    <!-- Top Header -->
+    <div class="text-center mt-8 sm:mt-4">
+      <h2 id="galaxyTitle" class="font-cinzel text-lg sm:text-2xl tracking-[0.2em] text-amber-200 drop-shadow-[0_0_16px_rgba(250,204,21,0.5)]">
+        2027 GALAXY
+      </h2>
+      <p id="galaxySubtitle" class="text-xs sm:text-sm text-purple-200/80 mt-1">
+        Spin the stars to reveal your memory
+      </p>
+    </div>
+
+    <!-- Bottom Interactive Controls -->
+    <div class="flex flex-col items-center gap-4 pointer-events-auto mb-2 w-full max-w-sm">
+      <!-- Scene 3: Tap to Spin Button -->
+      <button
+        id="tapToSpinBtn"
+        class="glow-btn px-8 py-3.5 rounded-full text-sm sm:text-base font-semibold text-white tracking-wider uppercase cursor-pointer"
+      >
+        Tap to Spin 🌀
+      </button>
+
+      <!-- Scene 4: Pixel Size Control (appears after reveal) -->
+      <div
+        id="pixelControls"
+        class="hidden w-full bg-slate-900/75 border border-purple-400/35 backdrop-blur-md rounded-2xl p-3.5 shadow-xl"
+      >
+        <div class="flex items-center justify-between text-xs text-purple-100 mb-2">
+          <span class="font-medium">✨ Pixel Effect Size</span>
+          <span id="pixelSizeValue" class="text-amber-300 font-semibold">8 px</span>
+        </div>
+        <input
+          id="pixelSizeSlider"
+          type="range"
+          min="4"
+          max="22"
+          step="2"
+          value="8"
+          class="w-full accent-pink-500 cursor-pointer"
+        />
+        <p class="text-[11px] text-center text-purple-200/70 mt-2">
+          Drag slider to adjust the glowing galaxy mosaic
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CUSTOMIZE MODAL (Easy editing right in the browser) -->
+  <div id="customizeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-purple-400/40 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-cinzel text-lg text-amber-200">Customize Your Wish</h3>
+        <button id="closeCustomizeBtn" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs text-purple-200/80 mb-1">Friend's Name</label>
+          <input
+            id="inputName"
+            type="text"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-purple-400"
+            placeholder="e.g. Alex"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs text-purple-200/80 mb-1">New Year 2027 Message</label>
+          <textarea
+            id="inputMessage"
+            rows="4"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-purple-400 resize-none"
+            placeholder="Write your heartfelt wish..."
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs text-purple-200/80 mb-1">Upload Photo (for Pixel Galaxy Reveal)</label>
+          <input
+            id="inputPhoto"
+            type="file"
+            accept="image/*"
+            class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-500 cursor-pointer"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">
+            Tip: For permanent GitHub Pages hosting, replace <code>DEFAULT_PHOTO_URL</code> inside the HTML code with your image filename (e.g. <code>./photo.jpg</code>).
+          </p>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button
+          id="saveCustomizeBtn"
+          class="glow-btn flex-1 py-2.5 rounded-xl text-sm font-semibold text-white cursor-pointer"
+        >
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       GITHUB PAGES QUICK CUSTOMIZATION
+       Edit the 3 lines below to set your permanent defaults before uploading
+       this file to GitHub Pages!
+       ===================================================================== */
+    const DEFAULT_RECIPIENT = "Bestie";
+    const DEFAULT_MESSAGE =
+      "As another year orbits into memory, I’m so grateful our paths crossed in this massive galaxy.\n\nMay 2027 bring you brighter days, unforgettable adventures, loud laughs, and every dream your heart is chasing. Keep shining like the star you are!";
+    // Replace with your own photo URL or relative GitHub filename like "./friend.jpg"
+    const DEFAULT_PHOTO_URL = "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80";
+
+    /* =====================================================================
+       DOM ELEMENTS & STATE
+       ===================================================================== */
+    const canvas = document.getElementById("galaxyCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const sceneEnvelope = document.getElementById("sceneEnvelope");
+    const sceneLetter = document.getElementById("sceneLetter");
+    const sceneGalaxyUI = document.getElementById("sceneGalaxyUI");
+
+    const envelopeWrapper = document.getElementById("envelopeWrapper");
+    const waxSealBtn = document.getElementById("waxSealBtn");
+    const continueToGalaxyBtn = document.getElementById("continueToGalaxyBtn");
+    const tapToSpinBtn = document.getElementById("tapToSpinBtn");
+    const replayBtn = document.getElementById("replayBtn");
+
+    const galaxyTitle = document.getElementById("galaxyTitle");
+    const galaxySubtitle = document.getElementById("galaxySubtitle");
+    const pixelControls = document.getElementById("pixelControls");
+    const pixelSizeSlider = document.getElementById("pixelSizeSlider");
+    const pixelSizeValue = document.getElementById("pixelSizeValue");
+
+    const letterRecipient = document.getElementById("letterRecipient");
+    const letterMessage = document.getElementById("letterMessage");
+
+    const customizeModal = document.getElementById("customizeModal");
+    const openCustomizeBtn = document.getElementById("openCustomizeBtn");
+    const closeCustomizeBtn = document.getElementById("closeCustomizeBtn");
+    const saveCustomizeBtn = document.getElementById("saveCustomizeBtn");
+    const inputName = document.getElementById("inputName");
+    const inputMessage = document.getElementById("inputMessage");
+    const inputPhoto = document.getElementById("inputPhoto");
+
+    // Initialize text
+    letterRecipient.textContent = DEFAULT_RECIPIENT;
+    letterMessage.textContent = DEFAULT_MESSAGE;
+    inputName.value = DEFAULT_RECIPIENT;
+    inputMessage.value = DEFAULT_MESSAGE;
+
+    let width = 0;
+    let height = 0;
+    let centerX = 0;
+    let centerY = 0;
+
+    // App mode: 'ambient' | 'galaxy' | 'spinning' | 'revealed'
+    let mode = "ambient";
+    let galaxyAngle = 0;
+    let spinSpeed = 0.0025;
+    let revealProgress = 0; // 0 -> 1
+    let pixelBlockSize = parseInt(pixelSizeSlider.value, 10);
+
+    // Background Stars
+    const bgStars = [];
+    // Swirling Spiral Galaxy Particles
+    const spiralStars = [];
+    // Pixel-art Mosaic Particles from User Photo
+    let photoPixels = [];
+    let currentImage = null;
+
+    /* =====================================================================
+       CANVAS RESIZE & STARFIELD GENERATION
+       ===================================================================== */
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      centerX = width / 2;
+      centerY = height / 2;
+
+      if (currentImage && mode === "revealed") {
+        buildPhotoPixels(currentImage, pixelBlockSize);
+      }
+    }
+
+    function initStars() {
+      bgStars.length = 0;
+      for (let i = 0; i < 200; i++) {
+        bgStars.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: Math.random() * 1.6 + 0.4,
+          alpha: Math.random(),
+          twinkle: Math.random() * 0.02 + 0.005,
+        });
+      }
+
+      spiralStars.length = 0;
+      const palette = ["#c4b5fd", "#f472b6", "#38bdf8", "#fde047", "#ffffff"];
+      const total = 1100;
+      for (let i = 0; i < total; i++) {
+        const arm = i % 4;
+        const radius = Math.pow(Math.random(), 0.72) * Math.min(window.innerWidth, window.innerHeight) * 0.58 + 25;
+        const angleOffset = (arm * Math.PI * 2) / 4;
+        const swirl = radius * 0.012;
+        spiralStars.push({
+          radius,
+          angle: angleOffset + swirl + (Math.random() - 0.5) * 0.65,
+          size: Math.random() * 2.3 + 0.6,
+          color: palette[i % palette.length],
+          alpha: Math.random() * 0.7 + 0.3,
+        });
+      }
+    }
+
+    /* =====================================================================
+       PHOTO LOADER & PIXEL-ART MOSAIC BUILDER
+       ===================================================================== */
+    function loadPhoto(src) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        currentImage = img;
+        buildPhotoPixels(img, pixelBlockSize);
+      };
+      img.onerror = () => {
+        // Fallback placeholder if remote image fails
+        const fallback = document.createElement("canvas");
+        fallback.width = 300;
+        fallback.height = 300;
+        const fctx = fallback.getContext("2d");
+        const grad = fctx.createLinearGradient(0, 0, 300, 300);
+        grad.addColorStop(0, "#7c3aed");
+        grad.addColorStop(1, "#ec4899");
+        fctx.fillStyle = grad;
+        fctx.fillRect(0, 0, 300, 300);
+        fctx.fillStyle = "#fde047";
+        fctx.font = "bold 48px sans-serif";
+        fctx.textAlign = "center";
+        fctx.textBaseline = "middle";
+        fctx.fillText("2027 ✨", 150, 150);
+        currentImage = fallback;
+        buildPhotoPixels(fallback, pixelBlockSize);
+      };
+      img.src = src;
+    }
+
+    function buildPhotoPixels(img, step) {
+      photoPixels = [];
+      const maxSize = Math.min(width * 0.76, height * 0.52, 340);
+      const iw = img.width || 300;
+      const ih = img.height || 300;
+      const scale = Math.min(maxSize / iw, maxSize / ih);
+      const drawW = Math.floor(iw * scale);
+      const drawH = Math.floor(ih * scale);
+
+      const off = document.createElement("canvas");
+      off.width = drawW;
+      off.height = drawH;
+      const octx = off.getContext("2d");
+      octx.drawImage(img, 0, 0, drawW, drawH);
+
+      const data = octx.getImageData(0, 0, drawW, drawH).data;
+      const startX = -drawW / 2;
+      const startY = -drawH / 2;
+
+      for (let y = 0; y < drawH; y += step) {
+        for (let x = 0; x < drawW; x += step) {
+          const idx = (y * drawW + x) * 4;
+          const r = data[idx];
+          const g = data[idx + 1];
+          const b = data[idx + 2];
+          const a = data[idx + 3];
+          if (a < 40) continue;
+
+          photoPixels.push({
+            tx: startX + x,
+            ty: startY + y,
+            color: `rgb(${r},${g},${b})`,
+            // Scattered starting position for cosmic assembly effect
+            angle: Math.random() * Math.PI * 2,
+            dist: 180 + Math.random() * 280,
+          });
+        }
+      }
+    }
+
+    /* =====================================================================
+       ANIMATION LOOP
+       ===================================================================== */
+    function animate() {
+      // Trail fade effect when spinning fast for cinematic light streaks
+      if (mode === "spinning") {
+        ctx.fillStyle = "rgba(3, 4, 11, 0.22)";
+        ctx.fillRect(0, 0, width, height);
+      } else {
+        ctx.fillStyle = "#03040b";
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // 1. Twinkling Background Stars
+      for (const s of bgStars) {
+        s.alpha += s.twinkle;
+        if (s.alpha > 1 || s.alpha < 0.2) s.twinkle *= -1;
+        ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Swirling Spiral Galaxy
+      if (mode === "galaxy" || mode === "spinning" || mode === "revealed") {
+        galaxyAngle += spinSpeed;
+
+        // Smooth acceleration & deceleration for spinning sequence
+        if (mode === "spinning") {
+          spinSpeed = Math.min(spinSpeed + 0.0022, 0.095);
+        } else if (mode === "revealed") {
+          spinSpeed = Math.max(spinSpeed * 0.96, 0.002);
+          revealProgress = Math.min(revealProgress + 0.018, 1);
+        }
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(galaxyAngle);
+
+        // Soft glowing galactic core
+        const coreGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, 120);
+        coreGrad.addColorStop(0, "rgba(255, 255, 255, 0.65)");
+        coreGrad.addColorStop(0.35, "rgba(196, 181, 253, 0.28)");
+        coreGrad.addColorStop(1, "rgba(124, 58, 237, 0)");
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 120, 0, Math.PI * 2);
+        ctx.fill();
+
+        const galaxyDim = mode === "revealed" ? 0.45 : 1;
+        for (const p of spiralStars) {
+          const x = Math.cos(p.angle) * p.radius;
+          const y = Math.sin(p.angle) * p.radius;
+          ctx.globalAlpha = p.alpha * galaxyDim;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(x, y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+
+      // 3. Pixel-Art / Mosaic Photo Reveal in Center
+      if (mode === "revealed" && photoPixels.length > 0) {
+        const ease = 1 - Math.pow(1 - revealProgress, 3);
+        // Starts tiny and expands smoothly to crisp full mosaic size
+        const scale = 0.12 + ease * 0.88;
+        const size = Math.max(1.5, pixelBlockSize - 1);
+
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.scale(scale, scale);
+
+        for (let i = 0; i < photoPixels.length; i++) {
+          const p = photoPixels[i];
+          const scatter = (1 - ease) * p.dist;
+          const sx = p.tx + Math.cos(p.angle) * scatter;
+          const sy = p.ty + Math.sin(p.angle) * scatter;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(sx, sy, size, size);
+        }
+
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    /* =====================================================================
+       SCENE INTERACTIONS
+       ===================================================================== */
+    // Scene 1 -> Scene 2: Tap center seal to open envelope
+    waxSealBtn.addEventListener("click", () => {
+      envelopeWrapper.classList.add("opened");
+      setTimeout(() => {
+        sceneEnvelope.classList.add("scene-hidden");
+        sceneLetter.classList.remove("scene-hidden");
+      }, 850);
+    });
+
+    // Scene 2 -> Scene 3: Continue to spinning galaxy
+    continueToGalaxyBtn.addEventListener("click", () => {
+      sceneLetter.classList.add("scene-hidden");
+      sceneGalaxyUI.classList.remove("scene-hidden");
+      replayBtn.classList.remove("hidden");
+      replayBtn.classList.add("flex");
+      mode = "galaxy";
+      spinSpeed = 0.004;
+    });
+
+    // Scene 3 -> Scene 4: Tap to Spin -> Fast Spin -> Pixel Photo Reveal
+    tapToSpinBtn.addEventListener("click", () => {
+      if (mode !== "galaxy") return;
+      mode = "spinning";
+      tapToSpinBtn.classList.add("hidden");
+      galaxyTitle.textContent = "SPINNING INTO 2027...";
+      galaxySubtitle.textContent = "Watch your memory materialize ✨";
+
+      setTimeout(() => {
+        mode = "revealed";
+        revealProgress = 0;
+        galaxyTitle.textContent = "HAPPY NEW YEAR 2027";
+        galaxySubtitle.textContent = `For ${letterRecipient.textContent} ✨`;
+        pixelControls.classList.remove("hidden");
+      }, 2400);
+    });
+
+    // Pixel Size Slider
+    pixelSizeSlider.addEventListener("input", (e) => {
+      pixelBlockSize = parseInt(e.target.value, 10);
+      pixelSizeValue.textContent = `${pixelBlockSize} px`;
+      if (currentImage) {
+        buildPhotoPixels(currentImage, pixelBlockSize);
+      }
+    });
+
+    // Replay Experience
+    replayBtn.addEventListener("click", () => {
+      mode = "ambient";
+      revealProgress = 0;
+      spinSpeed = 0.0025;
+      envelopeWrapper.classList.remove("opened");
+      sceneGalaxyUI.classList.add("scene-hidden");
+      sceneLetter.classList.add("scene-hidden");
+      sceneEnvelope.classList.remove("scene-hidden");
+      tapToSpinBtn.classList.remove("hidden");
+      pixelControls.classList.add("hidden");
+      replayBtn.classList.add("hidden");
+      replayBtn.classList.remove("flex");
+      galaxyTitle.textContent = "2027 GALAXY";
+      galaxySubtitle.textContent = "Spin the stars to reveal your memory";
+    });
+
+    /* =====================================================================
+       CUSTOMIZE MODAL LOGIC
+       ===================================================================== */
+    openCustomizeBtn.addEventListener("click", () => {
+      customizeModal.classList.remove("hidden");
+      customizeModal.classList.add("flex");
+    });
+
+    closeCustomizeBtn.addEventListener("click", () => {
+      customizeModal.classList.add("hidden");
+      customizeModal.classList.remove("flex");
+    });
+
+    saveCustomizeBtn.addEventListener("click", () => {
+      const name = inputName.value.trim() || DEFAULT_RECIPIENT;
+      const msg = inputMessage.value.trim() || DEFAULT_MESSAGE;
+      letterRecipient.textContent = name;
+      letterMessage.textContent = msg;
+
+      if (mode === "revealed") {
+        galaxySubtitle.textContent = `For ${name} ✨`;
+      }
+
+      const file = inputPhoto.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => loadPhoto(ev.target.result);
+        reader.readAsDataURL(file);
+      }
+
+      customizeModal.classList.add("hidden");
+      customizeModal.classList.remove("flex");
+    });
+
+    /* =====================================================================
+       BOOT
+       ===================================================================== */
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      initStars();
+    });
+
+    window.addEventListener("load", () => {
+      resizeCanvas();
+      initStars();
+      loadPhoto(DEFAULT_PHOTO_URL);
+      animate();
+    });
+  </script>
+</body>
+</html>
